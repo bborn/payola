@@ -51,14 +51,16 @@ module Payola
         fee = balance.fee
       end
 
-      card = charge.source || charge.payment_method_details&.card
+      card = Payola.card_for_charge(charge)
+      exp_year = card.try(:exp_year)
+      exp_month = card.try(:exp_month)
 
       sale.update(
         stripe_id:          charge.id,
         stripe_customer_id: customer.id,
-        card_last4:         card&.last4,
-        card_expiration:    card && Date.new(card.exp_year, card.exp_month, 1),
-        card_type:          card&.brand,
+        card_last4:         card.try(:last4),
+        card_expiration:    (Date.new(exp_year, exp_month, 1) if exp_year && exp_month),
+        card_type:          card.try(:brand),
         fee_amount:         fee
       )
     end

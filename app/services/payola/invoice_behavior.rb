@@ -39,9 +39,9 @@ module Payola
 
       def update_sale_with_charge(sale, charge, secret_key)
         sale.stripe_id  = charge.id
-        card = charge.source || charge.payment_method_details&.card
-        sale.card_type  = card&.brand
-        sale.card_last4 = card&.last4
+        card = Payola.card_for_charge(charge)
+        sale.card_type  = card.try(:brand)
+        sale.card_last4 = card.try(:last4)
 
         if charge.respond_to?(:fee)
           sale.fee_amount = charge.fee
