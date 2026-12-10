@@ -94,6 +94,17 @@ module Payola
       self.create_stripe_plans = true
     end
 
+    # The card a charge was paid with, or nil when it was paid some other way
+    # (us_bank_account, ach_debit, sepa_debit, link, a legacy bank_account
+    # source, ...). Stripe objects raise NoMethodError for keys they don't
+    # have, so every read goes through #try.
+    def card_for_charge(charge)
+      source = charge.try(:source)
+      return source if source.try(:object) == "card"
+
+      charge.try(:payment_method_details).try(:card)
+    end
+
     def register_sellable(klass)
       sellables[klass.product_class] = klass
     end
